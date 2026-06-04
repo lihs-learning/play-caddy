@@ -1,0 +1,21 @@
+http://localhost:8090 {
+    request_body {
+        max_size 1MB
+    }
+
+	rewrite * /debug-request.html
+
+	templates
+	file_server
+}
+
+http://localhost:8091 {
+	handle_path /lihs/* {
+		reverse_proxy localhost:8090
+	}
+    reverse_proxy localhost:8090
+}
+
+
+# import sites-enabled/*.caddyfile
+

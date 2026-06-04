@@ -1,0 +1,4 @@
+config/
+data/
+cert.d/*
+!cert.d/.gitignore

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Request</title>
+    <style>
+        :root {
+          --bg: #ffffff;
+          --fg: #24292f;
+          --section-bg: #f6f8fa;
+          --border: #d0d7de;
+          --accent: #0969da;
+          --muted: #656d76;
+          --code-bg: #f6f8fa;
+          --code-fg: #1f2328;
+          --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :root {
+            --bg: #0d1117;
+            --fg: #c9d1d9;
+            --section-bg: #161b22;
+            --border: #30363d;
+            --accent: #58a6ff;
+            --muted: #8b949e;
+            --code-bg: #0d1117;
+            --code-fg: #3fb950;
+          }
+        }
+
+        body {
+          font-family: var(--font-mono);
+          line-height: 1.6;
+          padding: 2rem;
+          background: var(--bg);
+          color: var(--fg);
+        }
+
+        h1, h2 { color: var(--accent); }
+
+        .section {
+          background: var(--section-bg);
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          padding: 1rem;
+          margin-bottom: 1.5rem;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: normal; width: 25%; }
+
+        pre {
+          background: var(--code-bg);
+          padding: 1rem;
+          border-radius: 4px;
+          overflow-x: auto;
+          white-space: pre-wrap;
+          word-break: break-all;
+          color: var(--code-fg);
+        }
+
+        .empty { color: var(--muted); font-style: italic; }
+    </style>
+</head>
+<body>
+
+<h1>🔍 Request Debug</h1>
+
+<div class="section">
+    <h2>Basic Info</h2>
+    <table>
+        <tr><th>Method</th><td>{{.Req.Method}}</td></tr>
+        <tr><th>Original Path</th><td>{{.OriginalReq.URL.Path}}</td></tr>
+        <tr><th>Rewritten Path</th><td>{{.Req.URL.Path}}</td></tr>
+        <tr><th>Host</th><td>{{.Req.Host}}</td></tr>
+        <tr><th>Remote IP</th><td>{{.RemoteIP}}</td></tr>
+        <tr><th>Client IP</th><td>{{.ClientIP}}</td></tr>
+        <tr><th>Protocol</th><td>{{.Req.Proto}}</td></tr>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Headers</h2>
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+        {{range $name, $values := .Req.Header}}
+            {{range $values}}
+            <tr><td>{{$name}}</td><td>{{.}}</td></tr>
+            {{end}}
+        {{else}}
+            <tr><td colspan="2" class="empty">No headers</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Query Parameters</h2>
+    <table>
+        <tbody>
+        {{range $key, $values := .Req.URL.Query}}
+            <tr>
+                <td>{{$key}}</td>
+                <td>[{{$values | join ", "}}]</td>
+            </tr>
+        {{else}}
+            <tr><td colspan="2" class="empty">No query parameters</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Body</h2>
+    {{$body := placeholder "http.request.body"}}
+    {{if $body}}
+        <pre>{{$body}}</pre>
+    {{else}}
+        <p class="empty">(empty body)</p>
+    {{end}}
+</div>
+
+</body>
+</html>

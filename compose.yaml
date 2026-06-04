@@ -1,0 +1,35 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      # - "80:80"
+      # - "443:443"
+      # - "443:443/udp"
+      - "8090:8090"
+      - "8091:8091"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - ./conf.d:/etc/caddy
+      - ./cert.d:/wwwcerts
+      - ./site:/srv
+    environment:
+      - TZ=Asia/Shanghai
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile", "--watch"]
+    
+
+volumes:
+  caddy_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data
+  caddy_config:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./config
